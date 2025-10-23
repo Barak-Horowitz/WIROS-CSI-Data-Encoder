@@ -28,14 +28,14 @@ class CSI_Calculations:
         return total_magnitude
     
     """
-    Smooth each AoA power spectrum with a 5-tap kernel and pick the max.
+    Smooth each AoA power spectrum with a 21-tap kernel and pick the max.
     magnitude_samples: (T, A)
     theta_values: (A,)
     Returns: (raw_track, smooth_track)
     """
     def aoa_track_simple_conv(self, magnitude_samples, theta_values):
         # 5-element symmetric kernel (heavier center)
-        kernel = np.array([0.1, 0.2, 0.4, 0.2, 0.1], dtype=float)
+        kernel = np.hanning(21)
         kernel /= kernel.sum()
 
         T, A = magnitude_samples.shape
@@ -66,5 +66,4 @@ class CSI_Calculations:
             track[t] = prev
 
         return track
-        
     

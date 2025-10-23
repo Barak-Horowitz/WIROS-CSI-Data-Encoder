@@ -60,10 +60,11 @@ class csi_data_fetcher:
         
     
     def get_csi_matrix(self, device_name : str, start_time : int, end_time : int) -> np.ndarray:
+        
         metadata_entries = self.query_metadata(device_name, start_time, end_time)
         if not metadata_entries:
             raise ValueError(f"No CSI data found for given time range{start_time} to {end_time} and DEVICE NAME {device_name}.")
-        
+        print("grabbed metadata entries")
         matrices = []
         for meta in metadata_entries:
             raw = self.fetch_csi_binary(meta.location_on_s3_server, meta.offset_in_file, meta.message_size)

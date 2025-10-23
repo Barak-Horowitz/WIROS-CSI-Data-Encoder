@@ -16,19 +16,24 @@ if __name__ == "__main__":
         # average out over transmitters
         datapoint_rx = np.mean(datapoint, axis=0)
         
-        # cpe removal 
-        ref_phase = np.angle(datapoint_rx[0, :])
-        datapoint_rx *= np.exp(-1j * ref_phase)[None, :]
         #calculate magnitudes
         AoA_magnitudes = np.zeros(len(theta_values))
         for j, theta in enumerate(theta_values):
             AoA_magnitudes[j] = data_calculator.calculate_AoA_magnitude(datapoint_rx, theta)
+            
         #normalize magnitudes
         max_val = np.max(AoA_magnitudes)
         AoA_magnitudes /= max_val
         magnitude_samples[i] = AoA_magnitudes
-    
+
+    # smooth individual datapoints    
     track = data_calculator.aoa_track_simple_conv(magnitude_samples, theta_values)
+    
+    
+    # smooth across packets 
+    kernel = np.hanning(210)
+    kernel /= kernel.sum()
+    track = np.convolve(track, kernel, mode="same")
     plt.figure(figsize=(10, 4))
     plt.plot(np.arange(len(track)), track, color='tab:blue', lw=2)
     plt.xlabel("Packet index")
