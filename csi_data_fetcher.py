@@ -43,13 +43,14 @@ class csi_data_fetcher:
         metadata.sort(key=lambda x: x.timestamp)
         return metadata
     
-    def fetch_csi_binary(self, location: str, offset: int, size: int) -> bytes:
+    def fetch_csi_file(self, location: str) -> bytes:
         resp = self.s3.get_object(
             Bucket = self.s3_bucket,
-            Key=location,
-            Range=f"bytes={offset}-{offset + size - 1}"            
+            Key=location,        
         )
         return resp["Body"].read()
+    
+    
     
     # data is stored as all real values followed by all imag values
     def parse_csi_message(self, data: bytes, rows: int, cols: int, subcarriers : int) -> np.ndarray:
@@ -66,8 +67,26 @@ class csi_data_fetcher:
             raise ValueError(f"No CSI data found for given time range{start_time} to {end_time} and DEVICE NAME {device_name}.")
         print("grabbed metadata entries")
         matrices = []
+        file_dict = {}
+        matrix_rows = metadata_entries[0].matrix_rows
+        matrix_columns = metadata_entries[0].matrix_columns
+        # grab all files and offsets
         for meta in metadata_entries:
-            raw = self.fetch_csi_binary(meta.location_on_s3_server, meta.offset_in_file, meta.message_size)
-            mat = self.parse_csi_message(raw, meta.matrix_rows, meta.matrix_columns, CONST.number_of_subcarriers)     
-            matrices.append(mat)     
+            if meta.matrix_rows != matrix_rows or meta.matrix_columns != matrix_columns:
+                raise ValueError("Not all datapoints have same amount of columns and rows - ending in error")
+            
+            if meta.location_on_s3_server not in file_dict:
+                file_dict[meta.location_on_s3_server] = [(meta.offset_in_file, meta.message_size)]
+            else:
+                file_dict[meta.location_on_s3_server].append((meta.offset_in_file, meta.message_size))
+        
+        # for every file in file dict, load it onto a memory buffer and then grab all the data we need
+        for file_location in file_dict.keys():
+            print(f"grabbing csi file {file_location}")
+            buffer = self.fetch_csi_file(file_location)
+            for offset, size in file_dict[file_location]:
+                raw = buffer[offset : offset + size]
+                mat = self.parse_csi_message(raw, matrix_rows, matrix_columns, CONST.number_of_subcarriers)    
+                matrices.append(mat)     
+        
         return np.stack(matrices, axis=0)

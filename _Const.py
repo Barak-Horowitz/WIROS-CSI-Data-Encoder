@@ -28,16 +28,16 @@ scan_rate_meters = 0.1
 
 # constants necessary for predicting likelyhood of signal originating from distance/angle
 speed_of_light = 2.998e8
-dist_between_antennas_meters = 3 / 100 # VARIABLE BASED ON THE SETUP!
-base_frequency = 2.447e9  # 2.447 GHz, channel 6 
+dist_between_antennas_meters = 3.0 / 100 # VARIABLE BASED ON THE SETUP!
+base_frequency = 5.26e9  # 5.26 GHz, channel 52 
 spacing_between_subcarriers = 312.5e3 # 312.5KHZ per subcarrier 
-number_of_subcarriers = 128
+number_of_subcarriers = 512
 
 
 
 ## FILTERING CONSTANTS
 mac_address = " a8:3b:76:e8:31:1b"
 device_name = "wiros_pi_node_1"
-beginning_timestamp = int(datetime.now().replace(hour=16, minute=0, second=0, microsecond=0).timestamp() * 1000)
+beginning_timestamp = int(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
 end_timestamp = int(datetime.now().timestamp() * 1000)
 

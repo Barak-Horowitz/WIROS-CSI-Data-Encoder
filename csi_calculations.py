@@ -16,7 +16,7 @@ class CSI_Calculations:
         # frequency and wavelength per subcarrier
         frequencies = CONST.base_frequency + (subcarrier_idx - n_sub // 2) * CONST.spacing_between_subcarriers
         wavelengths = CONST.speed_of_light / frequencies
-
+               
         # AoA steering across antennas
         steering_AoA = np.exp(
             1j * 2 * np.pi * antenna_idx * CONST.dist_between_antennas_meters * np.sin(angle) / wavelengths

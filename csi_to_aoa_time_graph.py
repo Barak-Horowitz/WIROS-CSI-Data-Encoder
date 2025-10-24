@@ -13,8 +13,8 @@ if __name__ == "__main__":
     magnitude_samples = np.zeros((dataset.shape[0], len(theta_values)))
     print("calculating magnitudes")
     for  i, datapoint in enumerate(dataset):
-        # average out over transmitters
-        datapoint_rx = np.mean(datapoint, axis=0)
+        # grab single transmitter
+        datapoint_rx = datapoint[0]
         
         #calculate magnitudes
         AoA_magnitudes = np.zeros(len(theta_values))
@@ -31,7 +31,7 @@ if __name__ == "__main__":
     
     
     # smooth across packets 
-    kernel = np.hanning(210)
+    kernel = np.hanning(25)
     kernel /= kernel.sum()
     track = np.convolve(track, kernel, mode="same")
     plt.figure(figsize=(10, 4))
